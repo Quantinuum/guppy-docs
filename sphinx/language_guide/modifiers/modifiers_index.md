@@ -8,6 +8,7 @@ kernelspec:
 # Modifiers
 
 Modifiers transform a block of quantum operations. Guppy can control, invert, or repeat a single gate, a sequence of gates, or a call to a Guppy function.
+Guppy automatically generates the transformed operations, so users do not need to implement the controlled or daggered versions themselves. Users can also provide their own implementations with [custom modifiers](custom.md).
 
 Controlling a block adds the control to every gate it produces. For example, a function `f(q)` becomes a controlled operation `ctrl-f(c, q)` with an additional control-qubit input. A [dagger](dagger.md) block reverses the gate order and replaces each gate with its inverse. A [power](power.md) block repeats the entire sequence a specified number of times.
 
@@ -56,7 +57,7 @@ rotate_then_dagger.emulator(n_qubits=2).with_shots(100).run().collated_counts()
 ```
 Since we are applying a rotation followed by its inverse, the qubit is always measured in the $\ket{0}$ state.
 
-Multiple modifiers may also be combined or nested. See [Nested powers](power.md#nested-powers) for a three-qubit rotation.
+Multiple modifiers may also be combined or nested.
 
 ```{code-cell} ipython3
 from guppylang.std.quantum import s, qubit
