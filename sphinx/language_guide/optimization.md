@@ -6,6 +6,12 @@ kernelspec:
 
 # Optimization of Guppy programs
 
+```{note}
+Introduced in ``v1.0.1``.
+
+Some optimizations shown below explicitly use the [tket package](https://pypi.org/project/tket/) which can be found on github [here](https://github.com/quantinuum/tket2). This dependency is included when installing the guppylang package.
+```
+
 Optimizing the number of quantum gates is often an effective way to improve the performance of quantum programs on hardware. Physical gates are noisy and imperfect, so removing redundant gates reduces opportunities for errors to accululate during the computation.
 
 The [guppylang 1.0.1](https://docs.quantinuum.com/guppy/release_notes.html#a-new-optimisation-interface) release introduced an interface to call various optimizations on their Guppy programs. These include physical program optimization with PauliGraphResynthesis and T gate optimization. In addition, it is also possible to use [optimization passes from pytket][pytket.passes] via [PytketHugrPass]. These optimizations are all performed by the [TKET](https://github.com/Quantinuum/tket2) compiler which ships as the `tket` Python package.
