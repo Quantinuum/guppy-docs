@@ -9,7 +9,7 @@ kernelspec:
 ```{note}
 Introduced in ``v1.0.1``.
 
-Some optimizations shown below explicitly use the [tket package](https://pypi.org/project/tket/) which can be found on github [here](https://github.com/quantinuum/tket2). This dependency is included when installing the guppylang package.
+Some optimizations shown below make explicit use of the [tket package](https://pypi.org/project/tket/) which can be found on github [here](https://github.com/quantinuum/tket2). This dependency is included when installing the guppylang package.
 ```
 
 Optimizing the number of quantum gates is often an effective way to improve the performance of quantum programs on hardware. Physical gates are noisy and imperfect, so removing redundant gates reduces opportunities for errors to accululate during the computation.
