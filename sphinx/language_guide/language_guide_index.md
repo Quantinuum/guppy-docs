@@ -22,6 +22,7 @@ control_flow.md
 static.md
 ownership.md
 measurement.md
+optimization.md
 comptime.md
 modifiers/modifiers_index.md
 protocols.md
