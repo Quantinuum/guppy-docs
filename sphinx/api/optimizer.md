@@ -1,5 +1,8 @@
 # Optimizer
 
+
+See also the language guide section on [optimizing Guppy programs](../language_guide/optimization.md).
+
 ```{eval-rst}
 
 .. currentmodule:: guppylang.optimizer
