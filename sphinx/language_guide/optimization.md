@@ -12,11 +12,11 @@ Introduced in ``v1.0.1``.
 Some optimizations shown below make explicit use of the [tket package](https://pypi.org/project/tket/) which can be found on github [here](https://github.com/quantinuum/tket2). This dependency is included when installing the guppylang package.
 ```
 
-Optimizing the number of quantum gates is often an effective way to improve the performance of quantum programs on hardware. Physical gates are noisy and imperfect, so removing redundant gates reduces opportunities for errors to accululate during the computation.
+Reducing the number of quantum gates in a program can be an effective way to improve the performance of quantum programs on hardware. Physical gates are noisy and imperfect, so removing redundant gates reduces opportunities for errors to accumulate during the computation.
 
 The [guppylang 1.0.1](https://docs.quantinuum.com/guppy/release_notes.html#a-new-optimisation-interface) release introduced an interface to call various optimizations on Guppy programs. See the API documentation for [guppylang.optimizer](../api/optimizer.md).
 
- These include physical program optimization with [PauliGraphResynthesis] and $T$ gate optimizationn for logical programs. In addition, it is also possible to use [optimization passes from pytket][pytket.passes] via [PytketHugrPass]. These optimizations are all performed by the [TKET](https://github.com/Quantinuum/tket2) compiler which ships as the `tket` Python package.
+An example of pass bespoke to the new compiler is [PauliGraphResynthesis], which includes $T$ count optimisation methods. In addition, it is also possible to use [optimization passes from pytket][pytket.passes] via [PytketHugrPass]. These optimizations are all performed by the [TKET](https://github.com/Quantinuum/tket2) compiler which ships as the `tket` Python package.
 
 
 ```{warning}
@@ -33,7 +33,7 @@ In addition to the [Normalize] pass. A redundancy removal pass is applied ([Remo
 
 Both the Normalize [Normalize] and [RemoveRedundancies] pass are applied by default upon calling `.compile()` on a Guppy program as part of OptimizationLevel.Default.
 
-The [RemoveRedundancies] pass can be disabled by specifying `OptimizationLevel.Classical` which does the classical [Normalize]  or `OptimizationLevel.Minimal` which does only the minimal lowering to obtain an executable program.
+The [RemoveRedundancies] pass can be disabled by specifying `OptimizationLevel.Classical` which just includes the classical [Normalize] pass or `OptimizationLevel.Minimal` which does only the minimal lowering to obtain an executable program.
 
 ```{code-cell} ipython3
 from guppylang import OptimizationLevel, guppy
@@ -64,7 +64,7 @@ The adjacent Hadamard gates would be cancelled by the [RemoveRedundancies] pass 
 
 ## Pauli graph resynthesis
 
-The TKET compiler provides an optimization pass called [PauliGraphResynthesis] which performs a global resynthesis of the input program as a Pauli graph {footcite:p}`cowtan2020genericcompilationstrategyunitary`.The compiler then performs phase folding (combining Pauli rotations that are in the same basis). A greedy optimization heuristic adapted from Paykin et al {footcite:p}`paykin2023pcoastpaulibasedquantumcircuit` is then used to synthesize the Pauli graph in such a way as to reduce the number of two qubit entangling gates. 
+The TKET compiler provides an optimization pass called [PauliGraphResynthesis] which performs a global resynthesis of the input program as a Pauli graph {footcite:p}`cowtan2020genericcompilationstrategyunitary`.The compiler then performs phase folding (combining Pauli rotations that are in the same basis). A greedy optimization heuristic adapted from Paykin et al {footcite:p}`paykin2023pcoastpaulibasedquantumcircuit` which performs a resynthesis of flat regions in the input program from a Pauli graph to reduce the number of two qubit entangling gates.
 
 
 ```{code-cell} ipython3
@@ -98,7 +98,7 @@ oracle.with_opt_level(OptimizationLevel.Default).with_optimization(
 
  ## T gate optimization
 
-So far we have considered only optimizations designed to simplify the physical program. However, in the literature there are also different techniques for optimizing programs at the _logical_ level. Logical level optimizations typically try and reduce the "expensive" gate for implementing a given logical program. This gate is very often the non-Clifford $T$ gate which cannot be applied transversally in most commonly used quantum error correction codes. Implementing logical $T$ gates often requires costly magic state preparation and injection subroutines. Optimizing the number of $T$ gates can therefore reduce the number of qubits required for the program and reduce the time to solution. 
+So far we have considered only optimizations designed to simplify the physical program. However, in the literature there are also different techniques for optimizing programs at the _logical_ level. Logical level optimizations typically try and reduce the "expensive" gate for implementing a given logical program. This gate is very often the non-Clifford $T$ gate, which cannot be applied transversally in most commonly used quantum error correction codes. Implementing logical $T$ gates often requires costly magic state preparation and injection subroutines. Optimizing the number of $T$ gates can therefore reduce the number of qubits required for the program and reduce the time to solution. 
 
 The method of $T$ gate optimization provided by TKET is based on the TODD (Third Order Duplicate and Destroy) algorithm introduced in {footcite:p}`heyfron2018efficientquantumcompilerreduces`. This algorithm first isolates all non-Clifford gates into a single region by replacing Hadamards with measurement gadgets by using ancillas before optimizing the non-Clifford region.
 
@@ -140,7 +140,7 @@ This means the program will use fewer qubits at the cost of a less thorough opti
 
 Beyond the optimizations provided by [PauliGraphResynthesis], it is also possible to use the optimization passes provided by pytket on Guppy programs. This can be done by defining a [PytketHugrPass]. Such a pass can be defined from any member of [pytket.passes] provided it can be serialized.
 
-Let's consider an example where we define a [PytketHugrPass] based on pytket's [KAKDecomposition], a pass which resynthesizes two-qubit subcircuits to optimize the number of two qubit gates.
+Let's consider an example where we define a [PytketHugrPass] based on pytket's [KAKDecomposition], a pass which resynthesizes two-qubit subcircuits to reduce the number of two qubit gates.
 
 
 ```{code-cell} ipython3
