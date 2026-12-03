@@ -100,7 +100,7 @@ oracle.with_opt_level(OptimizationLevel.Default).with_optimization(
 
 So far we have considered only optimizations designed to simplify the physical program. However, in the literature there are also different techniques for optimizing programs at the _logical_ level. Logical level optimizations typically try and reduce the "expensive" gate for implementing a given logical program. This gate is very often the non-Clifford $T$ gate, which cannot be applied transversally in most commonly used quantum error correction codes. Implementing logical $T$ gates often requires costly magic state preparation and injection subroutines. Optimizing the number of $T$ gates can therefore reduce the number of qubits required for the program and reduce the time to solution. 
 
-The method of $T$ gate optimization provided by TKET is based on the TODD (Third Order Duplicate and Destroy) algorithm introduced in {footcite:p}`heyfron2018efficientquantumcompilerreduces`. This algorithm first isolates all non-Clifford gates into a single region by replacing Hadamards with measurement gadgets by using ancillas before optimizing the non-Clifford region.
+The method of $T$ gate optimization provided by TKET is based on the TODD (Third Order Duplicate and Destroy) algorithm introduced in {footcite:p}`heyfron2018efficientquantumcompilerreduces`. This algorithm first isolates all non-Clifford gates into a single region replacing Hadamard gates with measurement gadgets by using ancillas before optimizing the non-Clifford region.
 
 The [PauliGraphResynthesis] pass can be configured for $T$ gate optimization by setting `t_optimization=True`.
 
