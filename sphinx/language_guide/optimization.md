@@ -14,10 +14,15 @@ Some optimizations shown below make explicit use of the [tket package](https://p
 
 Optimizing the number of quantum gates is often an effective way to improve the performance of quantum programs on hardware. Physical gates are noisy and imperfect, so removing redundant gates reduces opportunities for errors to accululate during the computation.
 
-The [guppylang 1.0.1](https://docs.quantinuum.com/guppy/release_notes.html#a-new-optimisation-interface) release introduced an interface to call various optimizations on Guppy programs. These include physical program optimization with [PauliGraphResynthesis] and $T$ gate optimizationn for logical programs. In addition, it is also possible to use [optimization passes from pytket][pytket.passes] via [PytketHugrPass]. These optimizations are all performed by the [TKET](https://github.com/Quantinuum/tket2) compiler which ships as the `tket` Python package.
+The [guppylang 1.0.1](https://docs.quantinuum.com/guppy/release_notes.html#a-new-optimisation-interface) release introduced an interface to call various optimizations on Guppy programs. See the API documentation for [guppylang.optimizer](../api/optimizer.md).
 
+ These include physical program optimization with [PauliGraphResynthesis] and $T$ gate optimizationn for logical programs. In addition, it is also possible to use [optimization passes from pytket][pytket.passes] via [PytketHugrPass]. These optimizations are all performed by the [TKET](https://github.com/Quantinuum/tket2) compiler which ships as the `tket` Python package.
+
+
+```{warning}
 Guppy’s support for function calls, arrays, conditional branches, and loops allows programs that go beyond static quantum circuits.
  These constructs can also make it harder for the compiler to analyze and reduce the cost of the quantum program. Optimization passes tend to be most effective on long sequences of quantum operations without intervening control flow. Loops in [comptime functions](comptime.md#comptime-functions) are unrolled at compile time, which can expose longer sequences of gates for the optimizer to work with.
+```
 
 
 ## Default optimization
@@ -26,27 +31,83 @@ From guppylang 1.0.1 onwards, some light optimization is applied to quantum prog
 
 In addition to the [Normalize] pass. A redundancy removal pass is applied ([RemoveRedundancies] from pytket). This pass cancels adjacent self inverse gates (e.g. two sequnetial Hadamard gates) as well as removing diagonal gates prior to Z-basis measurements. This pass will preserve the gateset of the input program.
 
-Both the Normalize [Normalize] and [RemoveRedundancies] pass are applied by default upon calling `.compile()` on a Guppy program as part of `OptimizationLevel.Default`.
+Both the Normalize [Normalize] and [RemoveRedundancies] pass are applied by default upon calling `.compile()` on a Guppy program as part of OptimizationLevel.Default.
 
+The [RemoveRedundancies] pass can be disabled by specifying `OptimizationLevel.Classsical` which does the classical [Normalize]  or `OptimizationLevel.Minimal` which does only the minimal lowering to obtain an executable program.
+
+```{code-cell} ipython3
+from guppylang import OptimizationLevel, guppy
+from guppylang.std.builtins import output
+from guppylang.std.quantum import h, measure, qubit
+
+@guppy
+def main() -> None:
+    q = qubit()
+    h(q)
+    h(q)
+    if measure(q):
+        output("result", 2 + 2)
+    else:
+        output("result", 3 + 3)
+
+# Classical optimization will keep the self-inverse Hadamard gates.
+package = main.with_opt_level(OptimizationLevel.Classical).compile();
+```
+
+Note that if we had used the following 
+
+```{code-cell} ipython3
+package = main.compile()
+```
+
+The adjacent Hadamard gates would be cancelled by the [RemoveRedundancies] pass as part of `OptimizationLevel.Default`.
 
 ## Pauli graph resynthesis
 
 The TKET compiler provides an optimization pass called [PauliGraphResynthesis] which performs a global resynthesis of the input program as a Pauli graph {footcite:p}`cowtan2020genericcompilationstrategyunitary`.The compiler then performs phase folding (combining Pauli rotations that are in the same basis). A greedy optimization heuristic adapted from Paykin et al {footcite:p}`paykin2023pcoastpaulibasedquantumcircuit` is then used to synthesize the Pauli graph in such a way as to reduce the number of two qubit entangling gates. 
 
 
+```{code-cell} ipython3
+from guppylang import guppy
+from guppylang.std.array import array
+from guppylang.optimizer import OptimizationLevel
+from guppylang.std.quantum import cz, toffoli
+
+
+from tket.passes import PauliGraphResynthesis
+
+resynthesis_pass = PauliGraphResynthesis()
+
+
+@guppy.comptime
+def oracle(q: array[qubit, 4]) -> None:
+    toffoli(q[0], q[2], q[1])
+    cz(q[1], q[3])
+    toffoli(q[0], q[2], q[1])
+    h(q[2])
+    toffoli(q[0], q[1], q[2])
+    h(q[2])
+
+
+# Optimize the oracle function to reduce the number of entangling gates.
+oracle.with_opt_level(OptimizationLevel.Default).with_optimization(
+    resynthesis_pass
+).compile_function();
+```
+
+
  ## T gate optimization
 
 So far we have considered only optimizations designed to simplify the physical program. However, in the literature there are also different techniques for optimizing programs at the _logical_ level. Logical level optimizations typically try and reduce the "expensive" gate for implementing a given logical program. This gate is very often the non-Clifford $T$ gate which cannot be applied transversally in most commonly used quantum error correction codes. Implementing logical $T$ gates often requires costly magic state preparation and injection subroutines. Optimizing the number of $T$ gates can therefore reduce the number of qubits required for the program and reduce the time to solution. 
 
-The method of $T$ gate optimization provided by TKET is based on the TODD (Third Order Duplicate and Destroy) algorithm introduced in {footcite:p}`heyfron2018efficientquantumcompilerreduces`. This algorithm first isolates all non-Clifford gates into a single region by replacing Hadamards with measurement gadgets by using ancillas and then optimizes the non-Clifford region using [TODO: make this make sense]
+The method of $T$ gate optimization provided by TKET is based on the TODD (Third Order Duplicate and Destroy) algorithm introduced in {footcite:p}`heyfron2018efficientquantumcompilerreduces`. This algorithm first isolates all non-Clifford gates into a single region by replacing Hadamards with measurement gadgets by using ancillas before optimizing the non-Clifford region.
 
 The [PauliGraphResynthesis] pass can be configured for $T$ gate optimization by setting `t_optimization=True`.
 
 
 ```{code-cell} ipython3
 from guppylang import guppy
-from guppylang.std.quantum import h, cx, t, qubit, discard, measure
-from guppylang.optimizer import OptimizationLevel
+from guppylang.std.quantum import h, cx, t, discard, measure
 
 from tket.passes import PauliGraphResynthesis
 
