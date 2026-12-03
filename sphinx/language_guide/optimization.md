@@ -34,7 +34,6 @@ Both the Normalize [Normalize] and [RemoveRedundancies] pass are applied by defa
 The TKET compiler provides an optimization pass called [PauliGraphResynthesis] which performs a global resynthesis of the input program as a Pauli graph {footcite:p}`cowtan2020genericcompilationstrategyunitary`.The compiler then performs phase folding (combining Pauli rotations that are in the same basis). A greedy optimization heuristic adapted from Paykin et al {footcite:p}`paykin2023pcoastpaulibasedquantumcircuit` is then used to synthesize the Pauli graph in such a way as to reduce the number of two qubit entangling gates. 
 
 
-
  ## T gate optimization
 
 So far we have considered only optimizations designed to simplify the physical program. However, in the literature there are also different techniques for optimizing programs at the _logical_ level. Logical level optimizations typically try and reduce the "expensive" gate for implementing a given logical program. This gate is very often the non-Clifford $T$ gate which cannot be applied transversally in most commonly used quantum error correction codes. Implementing logical $T$ gates often requires costly magic state preparation and injection subroutines. Optimizing the number of $T$ gates can therefore reduce the number of qubits required for the program and reduce the time to solution. 
@@ -46,7 +45,7 @@ The [PauliGraphResynthesis] pass can be configured for $T$ gate optimization by 
 
 ```{code-cell} ipython3
 from guppylang import guppy
-from guppylang.std.quantum import h, cx, t, qubit
+from guppylang.std.quantum import h, cx, t, qubit, discard, measure
 from guppylang.optimizer import OptimizationLevel
 
 from tket.passes import PauliGraphResynthesis
@@ -54,34 +53,66 @@ from tket.passes import PauliGraphResynthesis
 t_opt_pass = PauliGraphResynthesis(t_optimization=True)
 
 @guppy.comptime
-def main(q0: qubit, q1: qubit) -> None:
+def t_program(q0: qubit, q1: qubit) -> None:
     for _ in range(4):
         cx(q0, q1)
         h(q0)
         t(q0)
 
 
-main.with_opt_level(OptimizationLevel.Default).with_optimization(t_opt_pass).compile()
+t_program.with_opt_level(OptimizationLevel.Default).with_optimization(
+    t_opt_pass
+).compile_function();
 ```
 
 Note that in this pass, each Hadamard gate gets replaced by an ancilla qubit and measurement gadget. In a context where qubit count is limited, we may wish to bound the number of ancilla qubits used for gadgetization.
 
 
 ```{code-cell} ipython3
-t_opt_pass = PauliGraphResynthesis(t_optimization=True, ancilla_budget=7)
+t_opt_pass_with_budget = PauliGraphResynthesis(t_optimization=True, ancilla_budget=7)
 ```
 
-
-This means the program will use fewer qubits at the cost of a less thorough optimization. 
-
+This means the program will use fewer qubits at the cost of a less thorough optimization.
 
 
 ## Using optimizations from `pytket` 
 
 Beyond the optimizations provided by [PauliGraphResynthesis], it is also possible to use the optimization passes provided by pytket on Guppy programs. This can be done by defining a [PytketHugrPass]. Such a pass can be defined from any member of [pytket.passes] provided it can be serialized.
 
+Let's consider an example where we define a [PytketHugrPass] based on pytket's [KAKDecomposition], a pass which resynthesizes two-qubit subcircuits to optimize the number of two qubit gates.
 
-Let's consider an example 
+
+```{code-cell} ipython3
+from guppylang.std.quantum import measure
+from pytket.passes import KAKDecomposition
+from tket.passes import PytketHugrPass
+
+kak_pass = PytketHugrPass(KAKDecomposition())
+
+
+@guppy
+def redundant_cx_gates(q0: qubit, q1: qubit, q2: qubit) -> None:
+    cx(q0, q1)
+    cx(q1, q0)
+    cx(q0, q2)
+    cx(q2, q1)
+    cx(q1, q2)
+
+
+@guppy
+def main() -> None:
+    q0, q1, q2 = qubit(), qubit(), qubit()
+    h(q0)
+    h(q1)
+    h(q2)
+    redundant_cx_gates(q0, q1, q2)
+    measure(q0)
+    measure(q1)
+    measure(q2)
+
+
+main.with_opt_level(OptimizationLevel.Default).with_optimization(kak_pass).compile();
+```
 
 
 
@@ -95,3 +126,5 @@ Let's consider an example
 [pytket.passes]: https://docs.quantinuum.com/tket/api-docs/passes.html
 
 [RemoveRedundancies]: https://docs.quantinuum.com/tket/api-docs/passes.html#pytket.passes.RemoveRedundancies 
+
+[KAKDecomposition]: https://docs.quantinuum.com/tket/api-docs/passes.html#pytket.passes.KAKDecomposition
