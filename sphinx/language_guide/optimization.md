@@ -20,7 +20,7 @@ An example of pass bespoke to the new compiler is [PauliGraphResynthesis], which
 
 
 ```{warning}
-Guppy’s support for function calls, arrays, conditional branches, and loops allows programs that go beyond static quantum circuits.
+Guppy’s support for function calls, arrays, conditional branches, and loops allows writing programs of far greater complexity than static quantum circuits.
  These constructs can also make it harder for the compiler to analyze and reduce the cost of the quantum program. Optimization passes tend to be most effective on long sequences of quantum operations without intervening control flow. Loops in [comptime functions](comptime.md#comptime-functions) are unrolled at compile time, which can expose longer sequences of gates for the optimizer to work with.
 ```
 
