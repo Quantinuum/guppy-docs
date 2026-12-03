@@ -33,7 +33,7 @@ In addition to the [Normalize] pass. A redundancy removal pass is applied ([Remo
 
 Both the Normalize [Normalize] and [RemoveRedundancies] pass are applied by default upon calling `.compile()` on a Guppy program as part of OptimizationLevel.Default.
 
-The [RemoveRedundancies] pass can be disabled by specifying `OptimizationLevel.Classsical` which does the classical [Normalize]  or `OptimizationLevel.Minimal` which does only the minimal lowering to obtain an executable program.
+The [RemoveRedundancies] pass can be disabled by specifying `OptimizationLevel.Classical` which does the classical [Normalize]  or `OptimizationLevel.Minimal` which does only the minimal lowering to obtain an executable program.
 
 ```{code-cell} ipython3
 from guppylang import OptimizationLevel, guppy
