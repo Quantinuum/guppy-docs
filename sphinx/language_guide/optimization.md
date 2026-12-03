@@ -175,7 +175,8 @@ def main() -> None:
 main.with_opt_level(OptimizationLevel.Default).with_optimization(kak_pass).compile();
 ```
 
-
+ ~~~{footbibliography}
+ ~~~
 
 
 [PauliGraphResynthesis]: https://quantinuum.github.io/tket2/generated/tket.passes.PauliGraphResynthesis.html#tket.passes.PauliGraphResynthesis
