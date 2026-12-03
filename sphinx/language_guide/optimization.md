@@ -140,7 +140,7 @@ This means the program will use fewer qubits at the cost of a less thorough opti
 
 Beyond the optimizations provided by [PauliGraphResynthesis], it is also possible to use the optimization passes provided by pytket on Guppy programs. This can be done by defining a [PytketHugrPass]. Such a pass can be defined from any member of [pytket.passes] provided it can be serialized.
 
-Let's consider an example where we define a [PytketHugrPass] based on pytket's [KAKDecomposition], a pass which resynthesizes two-qubit subcircuits to reduce the number of two qubit gates.
+Let's consider an example where we define a [PytketHugrPass] based on pytket's [KAKDecomposition], a pass which resynthesizes two-qubit subcircuits to reduce the number of gates.
 
 
 ```{code-cell} ipython3
