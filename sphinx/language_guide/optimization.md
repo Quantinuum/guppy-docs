@@ -16,7 +16,7 @@ Reducing the number of quantum gates in a program can be an effective way to imp
 
 The [guppylang 1.0.1](https://docs.quantinuum.com/guppy/release_notes.html#a-new-optimisation-interface) release introduced an interface to call various optimizations on Guppy programs. See the API documentation for [guppylang.optimizer](../api/optimizer.md).
 
-An example of pass bespoke to the new compiler is [PauliGraphResynthesis], which includes $T$ count optimisation methods. In addition, it is also possible to use [optimization passes from pytket][pytket.passes] via [PytketHugrPass]. These optimizations are all performed by the [TKET](https://github.com/Quantinuum/tket2) compiler which ships as the `tket` Python package.
+An example of a pass bespoke to the new compiler is [PauliGraphResynthesis], which includes $T$ count optimisation methods. In addition, it is also possible to use [optimization passes from pytket][pytket.passes] via [PytketHugrPass]. These optimizations are all performed by the [TKET](https://github.com/Quantinuum/tket2) compiler which ships as the `tket` Python package.
 
 
 ```{warning}
@@ -27,11 +27,11 @@ Guppy’s support for function calls, arrays, conditional branches, and loops al
 
 ## Default optimization
 
-From guppylang 1.0.1 onwards, some light optimization is applied to quantum programs by default. This includes purely classical optimizations that simplify the structure of the compiled program. These passes are collected together in the [Normalize] pass and include dead function elimination, constant folding and resolution of control and dagger modifiers. The purpose of this pass is to clean up the compiled program and 
+From guppylang 1.0.1 onwards, some light optimization is applied to quantum programs by default. This includes purely classical optimizations that simplify the structure of the compiled program. These passes are collected together in the [Normalize] pass and include dead function elimination, constant folding and resolution of control and dagger modifiers. The purpose of this pass is to clean up the compiled program.
 
-In addition to the [Normalize] pass. A redundancy removal pass is applied ([RemoveRedundancies] from pytket). This pass cancels adjacent self inverse gates (e.g. two sequnetial Hadamard gates) as well as removing diagonal gates prior to Z-basis measurements. This pass will preserve the gateset of the input program.
+In addition to the [Normalize] pass, a redundancy removal pass is applied ([RemoveRedundancies] from pytket). This pass cancels adjacent self-inverse gates (e.g. two sequential Hadamard gates) as well as removing diagonal gates prior to Z-basis measurements. This pass will preserve the gateset of the input program.
 
-Both the Normalize [Normalize] and [RemoveRedundancies] pass are applied by default upon calling `.compile()` on a Guppy program as part of OptimizationLevel.Default.
+Both the [Normalize] and [RemoveRedundancies] passes are applied by default upon calling `.compile()` on a Guppy program as part of OptimizationLevel.Default.
 
 The [RemoveRedundancies] pass can be disabled by specifying `OptimizationLevel.Classical` which just includes the classical [Normalize] pass or `OptimizationLevel.Minimal` which does only the minimal lowering to obtain an executable program.
 
@@ -54,7 +54,7 @@ def main() -> None:
 package = main.with_opt_level(OptimizationLevel.Classical).compile();
 ```
 
-Note that if we had used the following 
+Note that if we had used the following:
 
 ```{code-cell} ipython3
 package = main.compile()
@@ -64,7 +64,7 @@ The adjacent Hadamard gates would be cancelled by the [RemoveRedundancies] pass 
 
 ## Pauli graph resynthesis
 
-The TKET compiler provides an optimization pass called [PauliGraphResynthesis] which performs a global resynthesis of the input program as a Pauli graph {footcite:p}`cowtan2020genericcompilationstrategyunitary`.The compiler then performs phase folding (combining Pauli rotations that are in the same basis). A greedy optimization heuristic adapted from Paykin et al {footcite:p}`paykin2023pcoastpaulibasedquantumcircuit` which performs a resynthesis of flat regions in the input program from a Pauli graph to reduce the number of two qubit entangling gates.
+The TKET compiler provides an optimization pass called [PauliGraphResynthesis] which performs a global resynthesis of the input program as a Pauli graph {footcite:p}`cowtan2020genericcompilationstrategyunitary`. The compiler then performs phase folding (combining Pauli rotations that are in the same basis). A greedy optimization heuristic adapted from Paykin et al. {footcite:p}`paykin2023pcoastpaulibasedquantumcircuit` performs a resynthesis of flat regions in the input program from a Pauli graph to reduce the number of two-qubit entangling gates.
 
 
 ```{code-cell} ipython3
