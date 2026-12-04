@@ -17,6 +17,7 @@ dependencies = [
     "quantinuum-sphinx>=0.6.0",
     "pytket-qiskit>=0.77.0",
     "sphinx-autobuild>=2025.8.25",
+    "sphinxcontrib-bibtex>=2.7.0",
 ]
 
 [tool.uv]
