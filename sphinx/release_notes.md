@@ -2,6 +2,20 @@
 
 This page highlights changes in stable [guppylang](https://pypi.org/project/guppylang/) releases. It groups changes from pre-releases with the stable release that includes them. For the full release history, including pre-releases, see the [upstream guppylang changelog](https://github.com/Quantinuum/guppylang/blob/main/guppylang/CHANGELOG.md). The separate [guppylang-internals changelog](https://github.com/Quantinuum/guppylang/blob/main/guppylang-internals/CHANGELOG.md) covers compiler changes.
 
+(guppy-release-1-2-4)=
+## 1.2.4 — 30 November 2026
+
+This release fixes several `comptime` function bugs — coercion of values returned from explicit `comptime` expressions, loss of user-provided link names, and non-qualified names in compiled output — and prohibits mixing `require` with structs and `declare` with protocols.
+
+See the [full changelog for 1.2.4](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.2.4).
+
+### Fixes
+
+- Applied the same implicit coercion used for regular variable assignment to values produced by explicit `comptime(...)` expressions, so for example `comptime(1)` can now be used where a `float` is expected.
+- Fixed `@guppy.comptime` functions decorated with `link_name` to use the user-provided name instead of silently falling back to the default, auto-generated link name.
+- Compiled and lowered `@guppy.comptime` functions using fully qualified, monomorphized names consistent with ordinary Guppy functions, replacing generated names such as `__hugr__.panicking_func.7` with names like `stack_traces.comptime.panicking_func` in panic traces.
+- Rejected `require` members inside structs and `declare` members inside protocols, since these combinations are not meaningful and were previously accepted without effect.
+
 (guppy-release-1-2-3)=
 ## 1.2.3 — 26 November 2026
 
