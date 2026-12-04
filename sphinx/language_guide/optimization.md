@@ -14,7 +14,7 @@ Some optimizations shown below make explicit use of the [tket package](https://p
 
 Reducing the number of quantum gates in a program can be an effective way to improve the performance of quantum programs on hardware. Physical gates are noisy and imperfect, so removing redundant gates reduces opportunities for errors to accumulate during the computation.
 
-The [guppylang 1.0.1](https://docs.quantinuum.com/guppy/release_notes.html#a-new-optimisation-interface) release introduced an interface to call various optimizations on Guppy programs. See the API documentation for [guppylang.optimizer](../api/optimizer.md).
+Guppy provides an interface to call various optimization passes on Guppy programs (see [guppylang.optimizer](../api/optimizer.md)). Some default optimizations done by calling `.compile()`. By using the {py:meth}`~guppyft.optimizer.OptimizerInstance.with_optimization` we can use any compiler pass that implements the [ComposablePass](https://quantinuum.github.io/hugr/generated/hugr.passes.composable.ComposablePass.html#hugr.passes.composable.ComposablePass) protocol. 
 
 An example of a pass bespoke to the new compiler is [PauliGraphResynthesis], which includes $T$ count optimisation methods. In addition, it is also possible to use [optimization passes from pytket][pytket.passes] via [PytketHugrPass]. These optimizations are all performed by the [TKET](https://github.com/Quantinuum/tket2) compiler which ships as the `tket` Python package.
 
