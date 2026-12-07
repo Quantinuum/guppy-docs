@@ -2,6 +2,53 @@
 
 This page highlights changes in stable [guppylang](https://pypi.org/project/guppylang/) releases. It groups changes from pre-releases with the stable release that includes them. For the full release history, including pre-releases, see the [upstream guppylang changelog](https://github.com/Quantinuum/guppylang/blob/main/guppylang/CHANGELOG.md). The separate [guppylang-internals changelog](https://github.com/Quantinuum/guppylang/blob/main/guppylang-internals/CHANGELOG.md) covers compiler changes.
 
+(guppy-release-1-3-0)=
+## 1.3.0 — 7 December 2026
+
+This release enables the `power` modifier, adds a `global_phase` function, and substantially expands the `array` standard library with construction, mutation, reduction, sorting, searching, and boolean-array utilities. It also fixes several compile-time safety gaps, including one that is a breaking change for existing code.
+
+See the [full changelog for 1.3.0](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.3.0).
+
+```{warning}
+**Breaking change**: Assigning a linear value to an array element via subscript (`a[0] = qubit()`) is now rejected at compile time instead of compiling but panicking at runtime. Use `array.put(elem, idx)` (or `try_put`) to reassign array elements that are not `Copy`/`Drop`.
+```
+
+### Language and libraries
+
+- Enabled the `power` modifier (`with power(n):`), removing its experimental status. Using `power` now imposes additional constraints on variable usage to ensure the modifier is implemented correctly; see the updated power modifier documentation for details.
+- Added a `global_phase(angle)` function to `guppylang.std.global_phase` that applies a global phase to the circuit. It has no observable effect on its own but becomes observable when the enclosing operation is controlled; it can only be used inside a `control` block or in a function with quantum inputs or outputs.
+- Extended `Callable` protocol checking so types implementing `__call__` are now treated as satisfying `Callable`, fixing cases where this was previously accepted incorrectly or rejected.
+- Added `random_advance(delta)` to the native Guppy RNG (`guppylang.std.random.PCG32` and `guppylang.std.qsystem.random.RNG`), advancing the generator state by `delta` steps in `O(log delta)` time without generating intermediate values.
+- Added optimization support to `GuppyLibrary` compilation: `.with_opt_level()` and `.with_minimal_opt()` configure the default optimization pipeline, and `.with_optimization()` allows chaining custom passes, matching the behaviour already available for functions.
+- Improved diagnostics for recursive type definitions (structs, enums, and type aliases): errors now report the actual cycle in order (for example `Alias2 -> Alias3 -> Alias2` rather than including definitions that only lead into the cycle) and include definition-site notes for each cycle member, including across source files.
+- Error messages for `Copy`/`Drop` bound failures on generic type parameters now name the specific parameter and the type it was instantiated to, for example noting that `T := qubit` could not be instantiated in `forall T. T -> T` since `qubit` is not implicitly copyable.
+
+#### Array standard library
+
+A large set of additions to `guppylang.std.array`:
+
+- Construction and reshaping: `concat`, `appended`, `split_at`, `subarray`, `zip`, `unzip`, `flatten`, and `chunks`.
+- Mutation: `swap`, `fill`, `rotate_left_in_place`, and `rotate_right_in_place`.
+- Safe access and search: `get`, `get_static`, `first`, `last`, `is_empty`, `__eq__`/`__ne__`, `contains`, and `count`.
+- Reductions, extrema, and sorting (for `Copy` element types satisfying the relevant bounds): `sum_numeric`, `product_numeric`, `min`, `max`, `is_sorted`, in-place `sort_unstable`, and `binary_search`.
+- Boolean array utilities: `any`, `all`, `count_true`, `parity`, elementwise `bitwise_and`/`bitwise_or`/`bitwise_xor`/`bitwise_not` (with corresponding `__and__`/`__or__`/`__xor__`/`__invert__` operators), GF(2) scalar product `dot` (with `__matmul__`), and conversions to/from `nat` via `to_nat`/`to_nat_le` and `array_from_nat`/`array_from_nat_le` (returning `Option`, since values wider than the array may not fit).
+
+### Fixes
+
+- **Breaking**: Rejected array subscript assignment of linear (non-`Copy`/`Drop`) values at compile time; this previously compiled but panicked at runtime. Use `array.put`/`try_put` instead.
+- Weakly ordered panics between integer divisions with side effects, so the optimiser no longer reorders them unsafely.
+- Fixed subscript access to structs in `comptime` functions.
+- Fixed signed integer `//`, `%`, and `divmod` to correctly handle signed divisors, including the `MIN_INT // -1` boundary case, by lowering through unsigned magnitudes with wrapping two's-complement arithmetic.
+- Restricted `empty_array` to non-copyable element types, since it previously allowed constructing improperly-typed arrays of copyable elements.
+- Fixed `@guppy.overload` for struct dunder methods, which previously used a placeholder `() -> None` signature instead of the real overload signature.
+- Fixed combined `Copy`/`Drop` callable modifier bounds so higher-order functions returned (rather than directly called) are checked correctly.
+- Improved the error for calling a callable struct with the wrong number of arguments: it now reports a normal "too many/few arguments" diagnostic instead of crashing with an `IndexError`.
+
+### Documentation
+
+- Fixed docstring formatting in the `guppylang.std.qsystem` module that was producing Sphinx warnings and rendering indentation incorrectly.
+- Clarified that `state_output` records a partial state of the specified qubits, with unspecified qubits treated as traced out, and documented `EmulatorResult.partial_states()`/`partial_state_dicts()` and `PartialVector.state_distribution()` for processing the result.
+
 (guppy-release-1-2-4)=
 ## 1.2.4 — 30 November 2026
 
