@@ -135,21 +135,21 @@ An example of parameters representing natural numbers are functions that are gen
 from guppylang.std.builtins import array
 
 @guppy
-def apply_identity[T: Copy, n: nat](a: array[T, n]) -> None:
+def add_one[n: nat](a: array[int, n]) -> None:
     for i in range(n):
-        a[i] = identity(a[i])
+        a[i] += 1
 ```
 
-This function now works for arrays of any length and type! This is possible because the compiler turns each instantiation of a generic function into a concrete instance with specific types in a process called monomorphisation.
+This function now works for arrays of any length! This is possible because the compiler turns each instantiation of a generic function into a concrete instance with specific types in a process called monomorphisation.
 
 ```{code-cell} ipython3
 @guppy
 def main() -> None:
     arr1 = array(1, 2)
-    apply_identity(arr1)
+    add_one(arr1)
 
-    arr2 = array(1.5, 2.5, 3.5, 4.5)
-    apply_identity(arr2)
+    arr2 = array(1, 2, 3, 4, 5)
+    add_one(arr2)
 
 main.check() # Check succeeds :)
 ```

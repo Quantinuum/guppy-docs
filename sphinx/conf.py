@@ -21,6 +21,8 @@ html_favicon = "_static/quantinuum_favicon.svg"
 html_static_path = ["_static"]
 templates_path = ["_templates"]
 
+bibtex_bibfiles = ["refs.bib"]
+
 master_doc = "index"
 author = "Quantinuum"
 
@@ -38,6 +40,7 @@ extensions = [
     "sphinx_tabs.tabs",
     "sphinx.ext.napoleon",
     "sphinx_design",
+    "sphinxcontrib.bibtex",
 ]
 autosectionlabel_prefix_document = True
 
