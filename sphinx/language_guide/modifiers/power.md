@@ -7,6 +7,9 @@ language_info:
 ---
 
 # Power
+```{note}
+Introduced in ``v1.3.0``.
+```
 
 Use `with power(n):` to repeat a group of operations `n` times. For example, you can apply the same sequence of gates several times without writing it out again. You can give the number of repetitions directly, as in `power(3)`, or use a Guppy expression of type `nat` whose value is computed when the program runs. When `n` is zero, the block is skipped. In mathematical terms, if the operations implement $U$, repeating them `n` times implements $U^n$.
 
@@ -67,7 +70,7 @@ This program repeats the controlled inverse of `h` and `s` `n` times.
 On its own, `power` allows classical control flow and calls to ordinary Guppy functions, but when you combine it with [control](control.md) or [dagger](dagger.md), the restrictions of those modifiers apply.
 
 
-Powers can be nested. A `power(n)` block around a `power(m)` block repeats the inner body $n m$ times. When different powers are applied in the same chain, such as `with power(2), power(3)`, the exponents multiply.
+Powers can be nested. A `power(n)` block around a `power(m)` block repeats the inner body $n * m$ times. When different powers are applied in the same `with` statement, such as `with power(2), power(3)`, the exponents multiply.
 
 ```{warning}
 Combining powers introduces a 64-bit multiplication, so their product can overflow even when each exponent is valid. For example, `2**32 * 2**32` wraps to zero, incorrectly skipping the body.
