@@ -2,7 +2,7 @@ build-docs *SPHINX_ARGS:
     cd sphinx && uv run --group docs sphinx-build {{SPHINX_ARGS}} -b html . build
 
 build:
-    just build-docs
+    just build-docs -W
 
 dev:
     cd sphinx && uv run sphinx-autobuild --ignore api/generated -b html . build -D nb_execution_mode=off
