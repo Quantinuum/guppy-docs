@@ -2,6 +2,17 @@
 
 This page highlights changes in stable [guppylang](https://pypi.org/project/guppylang/) releases. It groups changes from pre-releases with the stable release that includes them. For the full release history, including pre-releases, see the [upstream guppylang changelog](https://github.com/Quantinuum/guppylang/blob/main/guppylang/CHANGELOG.md). The separate [guppylang-internals changelog](https://github.com/Quantinuum/guppylang/blob/main/guppylang-internals/CHANGELOG.md) covers compiler changes.
 
+(guppy-release-1-2-5)=
+## 1.2.5 — 4 December 2026
+
+This release fixes an overload resolution bug affecting struct methods called in `comptime` functions.
+
+See the [full changelog for 1.2.5](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.2.5).
+
+### Fixes
+
+- Fixed an infinite loop when copying structs with `@guppy.overload`-decorated methods inside `comptime` functions: the default `deepcopy` behaviour triggered the struct's custom `__getitem__` on a not-yet-initialized copy, which recursed back into `deepcopy`. Overload variant tracers are now copied directly, without going through the struct's `__getitem__`.
+
 (guppy-release-1-2-4)=
 ## 1.2.4 — 30 November 2026
 
