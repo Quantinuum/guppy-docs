@@ -49,6 +49,18 @@ A large set of additions to `guppylang.std.array`:
 - Fixed docstring formatting in the `guppylang.std.qsystem` module that was producing Sphinx warnings and rendering indentation incorrectly.
 - Clarified that `state_output` records a partial state of the specified qubits, with unspecified qubits treated as traced out, and documented `EmulatorResult.partial_states()`/`partial_state_dicts()` and `PartialVector.state_distribution()` for processing the result.
 
+
+(guppy-release-1-2-5)=
+## 1.2.5 — 4 December 2026
+
+This release fixes an overload resolution bug affecting struct methods called in `comptime` functions.
+
+See the [full changelog for 1.2.5](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.2.5).
+
+### Fixes
+
+- Fixed an infinite loop when copying structs with `@guppy.overload`-decorated methods inside `comptime` functions: the default `deepcopy` behaviour triggered the struct's custom `__getitem__` on a not-yet-initialized copy, which recursed back into `deepcopy`. Overload variant tracers are now copied directly, without going through the struct's `__getitem__`.
+
 (guppy-release-1-2-4)=
 ## 1.2.4 — 30 November 2026
 

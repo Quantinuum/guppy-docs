@@ -388,6 +388,7 @@ class missing_controlled_and_daggered:
 
 Supply both missing methods, or enable their automatic generation with `unitary=True` on `__call__`.
 
+
 ## Custom Modifiers as Struct and Enum Methods
 
 ```{note}
