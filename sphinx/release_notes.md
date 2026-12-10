@@ -12,22 +12,22 @@ See the [full changelog for 1.3.0](https://github.com/Quantinuum/guppylang/relea
 ```{note}
 Assigning a linear value to an array element via subscript (`a[0] = qubit()`) is now rejected at compile time instead of compiling and then panicking at runtime. This is a bug fix that causes `.compile()` to error where previously no error was given.
 
-Use `array.put(elem, idx)` (or `try_put`) to reassign array elements that are not `Copy`/`Drop`.
+Use {py:meth}`array.put(elem, idx) <guppylang.std.array.array.put>` (or {py:meth}`try_put <guppylang.std.array.array.try_put>`) to reassign array elements that are not `Copy`/`Drop`.
 ```
 
 ### Language and libraries
 
-- Enabled the `power` modifier (`with power(n):`), removing its experimental status. Using `power` now imposes additional constraints on variable usage to ensure the modifier is implemented correctly; see the updated power modifier documentation for details.
-- Added a `global_phase(angle)` function to `guppylang.std.global_phase` that applies a global phase to a Guppy function. It has no observable effect on its own but becomes observable when the enclosing operation is controlled using the `control` modifier. A global phase can only be added inside a `control` block or in a function with quantum inputs or outputs.
-- Extended `Callable` protocol checking so types implementing `__call__` are now treated as satisfying `Callable`, fixing cases where this was previously accepted incorrectly or rejected.
-- Added `random_advance(delta)` to the native Guppy RNG (`guppylang.std.random.PCG32` and `guppylang.std.qsystem.random.RNG`), advancing the generator state by `delta` steps in `O(log delta)` time without generating intermediate values.
-- Added optimization support to `GuppyLibrary` compilation: `.with_opt_level()` and `.with_minimal_opt()` configure the default optimization pipeline, and `.with_optimization()` allows chaining custom passes, matching the behaviour already available for functions.
+- Enabled the `power` modifier (`with power(n):`), removing its experimental status. Using `power` now imposes additional constraints on variable usage to ensure the modifier is implemented correctly; see the updated {py:func}`power modifier documentation <guppylang.std.lang.power>` for details.
+- Added a `global_phase(angle)` function to `guppylang.std.global_phase` that applies a global phase to a Guppy function. It has no observable effect on its own but becomes observable when the enclosing operation is controlled using the {doc}`control <language_guide/modifiers/control>` modifier. A global phase can only be added inside a `control` block or in a function with quantum inputs or outputs.
+- Extended `Callable` {doc}`protocol checking <language_guide/protocols>` so types implementing `__call__` are now treated as satisfying `Callable`, fixing cases where this was previously accepted incorrectly or rejected.
+- Added `random_advance(delta)` to the native Guppy RNG ({py:class}`guppylang.std.random.PCG32 <guppylang.std.random.PCG32>` and {py:class}`guppylang.std.qsystem.random.RNG <guppylang.std.qsystem.random.RNG>`), advancing the generator state by `delta` steps in `O(log delta)` time without generating intermediate values.
+- Added optimization support to {py:class}`GuppyLibrary <guppylang.library.GuppyLibrary>` compilation: `.with_opt_level()` and `.with_minimal_opt()` configure the {doc}`default optimization pipeline <api/optimizer>`, and `.with_optimization()` allows chaining custom passes, matching the behaviour already available for functions.
 - Improved diagnostics for recursive type definitions (structs, enums, and type aliases): errors now report the actual cycle in order (for example `Alias2 -> Alias3 -> Alias2` rather than including definitions that only lead into the cycle) and include definition-site notes for each cycle member, including across source files.
-- Error messages for `Copy`/`Drop` bound failures on generic type parameters now name the specific parameter and the type it was instantiated to, for example noting that `T := qubit` could not be instantiated in `forall T. T -> T` since `qubit` is not implicitly copyable.
+- Error messages for {py:class}`Copy <guppylang.std.lang.Copy>`/{py:class}`Drop <guppylang.std.lang.Drop>` bound failures on generic type parameters now name the specific parameter and the type it was instantiated to, for example noting that `T := qubit` could not be instantiated in `forall T. T -> T` since `qubit` is not implicitly copyable.
 
 #### Array standard library
 
-A large set of additions to `guppylang.std.array`:
+A large set of additions to {py:mod}`guppylang.std.array <guppylang.std.array>`:
 
 - Construction and reshaping: `concat`, `appended`, `split_at`, `subarray`, `zip`, `unzip`, `flatten`, and `chunks`.
 - Mutation: `swap`, `fill`, `rotate_left_in_place`, and `rotate_right_in_place`.
@@ -37,19 +37,19 @@ A large set of additions to `guppylang.std.array`:
 
 ### Fixes
 
-- **Breaking**: Rejected array subscript assignment of linear (non-`Copy`/`Drop`) values at compile time; this previously compiled but panicked at runtime. Use `array.put`/`try_put` instead.
+- **Breaking**: Rejected array subscript assignment of linear (non-`Copy`/`Drop`) values at compile time; this previously compiled but panicked at runtime. Use {py:meth}`array.put <guppylang.std.array.array.put>`/{py:meth}`try_put <guppylang.std.array.array.try_put>` instead.
 - Weakly ordered panics between integer divisions with side effects, so the optimiser no longer reorders them unsafely.
 - Fixed subscript access to structs in `comptime` functions.
 - Fixed signed integer `//`, `%`, and `divmod` to correctly handle signed divisors, including the `MIN_INT // -1` boundary case, by lowering through unsigned magnitudes with wrapping two's-complement arithmetic.
-- Restricted `empty_array` to non-copyable element types, since it previously allowed constructing improperly-typed arrays of copyable elements.
-- Fixed `@guppy.overload` for struct dunder methods, which previously used a placeholder `() -> None` signature instead of the real overload signature.
+- Restricted {py:func}`empty_array <guppylang.std.array.empty_array>` to non-copyable element types, since it previously allowed constructing improperly-typed arrays of copyable elements.
+- Fixed [`@guppy.overload`](language_guide/functions.md) for struct dunder methods, which previously used a placeholder `() -> None` signature instead of the real overload signature.
 - Fixed combined `Copy`/`Drop` callable modifier bounds so higher-order functions returned (rather than directly called) are checked correctly.
 - Improved the error for calling a callable struct with the wrong number of arguments: it now reports a normal "too many/few arguments" diagnostic instead of crashing with an `IndexError`.
 
 ### Documentation
 
-- Fixed docstring formatting in the `guppylang.std.qsystem` module that was producing Sphinx warnings and rendering indentation incorrectly.
-- Clarified that `state_output` records a partial state of the specified qubits, with unspecified qubits treated as traced out, and documented `EmulatorResult.partial_states()`/`partial_state_dicts()` and `PartialVector.state_distribution()` for processing the result.
+- Fixed docstring formatting in the {py:mod}`guppylang.std.qsystem <guppylang.std.qsystem>` module that was producing Sphinx warnings and rendering indentation incorrectly.
+- Clarified that {py:func}`state_output <guppylang.std.debug.state_output>` records a partial state of the specified qubits, with unspecified qubits treated as traced out, and documented {py:meth}`EmulatorResult.partial_states() <guppylang.emulator.EmulatorResult.partial_states>`/{py:meth}`partial_state_dicts() <guppylang.emulator.EmulatorResult.partial_state_dicts>` and {py:meth}`PartialVector.state_distribution() <guppylang.emulator.PartialState.state_distribution>` for processing the result.
 
 
 (guppy-release-1-2-5)=
@@ -61,7 +61,7 @@ See the [full changelog for 1.2.5](https://github.com/Quantinuum/guppylang/relea
 
 ### Fixes
 
-- Fixed an infinite loop when copying structs with `@guppy.overload`-decorated methods inside `comptime` functions: the default `deepcopy` behaviour triggered the struct's custom `__getitem__` on a not-yet-initialized copy, which recursed back into `deepcopy`. Overload variant tracers are now copied directly, without going through the struct's `__getitem__`.
+- Fixed an infinite loop when copying structs with [`@guppy.overload`](language_guide/functions.md)-decorated methods inside [`comptime` functions](language_guide/comptime.md): the default `deepcopy` behaviour triggered the struct's custom `__getitem__` on a not-yet-initialized copy, which recursed back into `deepcopy`. Overload variant tracers are now copied directly, without going through the struct's `__getitem__`.
 
 (guppy-release-1-2-4)=
 ## 1.2.4 — 30 November 2026
@@ -72,10 +72,10 @@ See the [full changelog for 1.2.4](https://github.com/Quantinuum/guppylang/relea
 
 ### Fixes
 
-- Applied the same implicit coercion used for regular variable assignment to values produced by explicit `comptime(...)` expressions, so for example `comptime(1)` can now be used where a `float` is expected.
+- Applied the same implicit coercion used for regular variable assignment to values produced by explicit [`comptime(...)` expressions](language_guide/comptime.md), so for example `comptime(1)` can now be used where a `float` is expected.
 - Fixed `@guppy.comptime` functions decorated with `link_name` to use the user-provided name instead of silently falling back to the default, auto-generated link name.
 - Compiled and lowered `@guppy.comptime` functions using fully qualified, monomorphized names consistent with ordinary Guppy functions, replacing generated names such as `__hugr__.panicking_func.7` with names like `stack_traces.comptime.panicking_func` in panic traces.
-- Rejected `require` members inside structs and `declare` members inside protocols, since these combinations are not meaningful and were previously accepted without effect.
+- Rejected `require` members inside structs and `declare` members inside {doc}`protocols <language_guide/protocols>`, since these combinations are not meaningful and were previously accepted without effect.
 
 (guppy-release-1-2-3)=
 ## 1.2.3 — 26 November 2026
@@ -86,8 +86,8 @@ See the [full changelog for 1.2.3](https://github.com/Quantinuum/guppylang/relea
 
 ### Fixes
 
-- Allowed assigning a value of a different but coercible type (for example a `nat` or `int`) to a struct field, applying the same implicit coercion used for regular variable assignment, including through unpacking assignments and nested fields.
-- Recorded panic effects for all array accesses (`__getitem__`, `__setitem__`, `take`, `put`) so order edges are correctly added around them, preventing the optimiser from reordering panicking array operations unsafely; also raised the minimum `tket`/`tket-py` version to 0.15.16.
+- Allowed assigning a value of a different but coercible type (for example a `nat` or `int`) to a {doc}`struct field <language_guide/data_types/structs>`, applying the same implicit coercion used for regular variable assignment, including through unpacking assignments and nested fields.
+- Recorded panic effects for all {doc}`array accesses <language_guide/data_types/arrays>` (`__getitem__`, `__setitem__`, `take`, `put`) so order edges are correctly added around them, preventing the optimiser from reordering panicking array operations unsafely; also raised the minimum `tket`/`tket-py` version to 0.15.16.
 
 (guppy-release-1-2-2)=
 ## 1.2.2 — 19 November 2026
@@ -109,10 +109,10 @@ See the [full changelog for 1.2.1](https://github.com/Quantinuum/guppylang/relea
 
 ### Fixes
 
-- Rejected whole-value uses of mixed quantum/classical structs and tuples under dagger, avoiding a compiler error due to potentially non-invertible computation.
-- Fixed linearity checking of struct and tuple fields with `control` blocks: before, when a struct field was used as a controller, the whole struct was wrongly considered "borrowed”, preventing the user from using other struct fields in the modifier block.
+- Rejected whole-value uses of mixed quantum/classical structs and tuples under {doc}`dagger <language_guide/modifiers/dagger>`, avoiding a compiler error due to potentially non-invertible computation.
+- Fixed linearity checking of struct and tuple fields with {doc}`control <language_guide/modifiers/control>` blocks: before, when a struct field was used as a controller, the whole struct was wrongly considered "borrowed”, preventing the user from using other struct fields in the modifier block.
 - Fixed detection of qubits nested in struct and enum fields when checking control constraints: calls taking structs and enums with quantum fields were considered classical, skipping the control constraint check.
-- Added support for docstrings at the start of `@guppy.unitary`-decorated classes; they are now ignored instead of causing a compilation error.
+- Added support for docstrings at the start of [`@guppy.unitary`-decorated classes](language_guide/modifiers/custom.md); they are now ignored instead of causing a compilation error.
 - Raised the minimum `tket`/`tket-py` version to 0.15.15.
 
 ### Internal
@@ -129,13 +129,13 @@ See the [full changelog for 1.2.0](https://github.com/Quantinuum/guppylang/relea
 
 ### Language and libraries
 
-- Added type-level arithmetic: If you have a generic variable representing a natural number `N: nat`, you can now perform arithmetic on it using "comptime" expressions, for example `comptime(N+1)`. Note that you need to import `from __future__ import annotations` or place the expression in quotes for this to work.
-- Added a `guppylang.std.math`module exposing functions such as `sin`, `cos`, `tan`, `log`, `exp`, and `pow`.
-- Extended round to accept an `ndigits` argument for `nat`, `int`, and `float`. 
-- Added `empty_array` to `guppylang.std.array` to create an array with all elements pre-borrowed, useful for combining arrays without resorting to option arrays. 
-- Added `GuppyLibrary.register_member`, so members can be added to a library after construction instead of only via `GuppyLibrary.from_members`.
-- Custom modifiers can now be used as struct and enum methods.
-- Added support for barriers in a "comptime" context.
+- Added {doc}`type-level arithmetic <language_guide/static>`: If you have a generic variable representing a natural number `N: nat`, you can now perform arithmetic on it using "comptime" expressions, for example `comptime(N+1)`. Note that you need to import `from __future__ import annotations` or place the expression in quotes for this to work.
+- Added a {py:mod}`guppylang.std.math <guppylang.std.math>` module exposing functions such as `sin`, `cos`, `tan`, `log`, `exp`, and `pow`.
+- Extended {py:func}`round <guppylang.std.num.round>` to accept an `ndigits` argument for `nat`, `int`, and `float`. 
+- Added {py:func}`empty_array <guppylang.std.array.empty_array>` to `guppylang.std.array` to create an array with all elements pre-borrowed, useful for combining arrays without resorting to option arrays. 
+- Added `GuppyLibrary.register_member`, so members can be added to a library after construction instead of only via {py:meth}`GuppyLibrary.from_members <guppylang.library.GuppyLibrary.from_members>`.
+- {doc}`Custom modifiers <language_guide/modifiers/custom>` can now be used as struct and enum methods.
+- Added support for barriers in a {doc}`comptime <language_guide/comptime>` context.
 
 ```{note}
 This release technically contains a breaking change to the `guppylang.std.array` library: The top-level generic parameters `T`, `n`, and `L` have been removed (in favour of Python 3.12 generics syntax). Code that imported these directly must declare its own generic parameters instead; code that only uses the module's structs and functions is unaffected.
@@ -151,7 +151,7 @@ This release technically contains a breaking change to the `guppylang.std.array`
 ## 1.1.4 — 22 October 2026
 
 ### Fixes
-* Fixed resolution of custom modifier implementations for functions that are loaded as values (such as being passed as arguments or stored in a container) instead of called directly, so indirect calls to those functions are now correctly recorded in the modifier call graph. ([#2392](https://github.com/Quantinuum/guppylang/pull/2392))
+* Fixed resolution of {doc}`custom modifier implementations <language_guide/modifiers/custom>` for functions that are loaded as values (such as being passed as arguments or stored in a container) instead of called directly, so indirect calls to those functions are now correctly recorded in the modifier call graph. ([#2392](https://github.com/Quantinuum/guppylang/pull/2392))
 
 See the [full changelog for 1.1.4](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.1.4).
 
@@ -160,7 +160,7 @@ See the [full changelog for 1.1.4](https://github.com/Quantinuum/guppylang/relea
 
 ### Fixes
 * Fixed inference of type variables in higher-order generic modifier arguments, such as passing a generic `@guppy.unitary` function to a parameter typed `Daggerable[[array[qubit, n]], None]`. ([#2402](https://github.com/Quantinuum/guppylang/pull/2402))
-* Fixed instance method resolution so methods provided by protocol bounds on generic type variables, such as `__bool__` from a `Booleable` bound, are found correctly. ([#2401](https://github.com/Quantinuum/guppylang/pull/2401))
+* Fixed instance method resolution so methods provided by {doc}`protocol bounds <language_guide/protocols>` on generic type variables, such as `__bool__` from a `Booleable` bound, are found correctly. ([#2401](https://github.com/Quantinuum/guppylang/pull/2401))
 * Fixed resolution of enclosing-scope names inside `@guppy.unitary` methods, where the method's `__call__` definition was missing the enclosing class frame. ([#2389](https://github.com/Quantinuum/guppylang/pull/2389))
 
 See the [full changelog for 1.1.3](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.1.3).
@@ -170,7 +170,7 @@ See the [full changelog for 1.1.3](https://github.com/Quantinuum/guppylang/relea
 
 ### Fixes
 * Fixed local variables being incorrectly shadowed by global definitions of the same name. ([#2375](https://github.com/Quantinuum/guppylang/issues/2375)).
-* Fixed compilation of generic functions called inside a `with control` block, where copyable generic captures could retain a stale `Inout` flag and cause the block signature to disagree with its CFG outputs. ([#2248](https://github.com/Quantinuum/guppylang/issues/2248)).
+* Fixed compilation of generic functions called inside a [`with control` block](language_guide/modifiers/control.md), where copyable generic captures could retain a stale `Inout` flag and cause the block signature to disagree with its CFG outputs. ([#2248](https://github.com/Quantinuum/guppylang/issues/2248)).
 * Corrected the diagnostic span for a missing return statement when a `while` loop uses a walrus (`:=`) condition, so the error now highlights the whole loop and includes the "Consider adding a return statement" note. ([#1792](https://github.com/Quantinuum/guppylang/issues/1792))
 
 See the [full changelog for 1.1.2](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.1.2).
@@ -188,13 +188,13 @@ Added static methods and an `@inline` decorator to give libraries more ways to s
 
 ### Compilation and emulation
 
-Added target platform configuration for optimization and emulation, and enabled the default optimization level without `pytket`. Expanded debugging with an optional `debug_mode` for `compile` and `emulator`, traces and metrics in `EmulatorResult`, and panic stack traces. The emulator builder also accepts bytes.
+Added {doc}`target platform configuration <api/emulator>` for optimization and emulation, and enabled the default optimization level without `pytket`. Expanded debugging with an optional `debug_mode` for `compile` and `emulator`, traces and metrics in {py:class}`EmulatorResult <guppylang.emulator.EmulatorResult>`, and panic stack traces. The emulator builder also accepts bytes.
 
 Raised the minimum `selene-hugr-qis-compiler` version to 0.5.0. This changes the default seeding behavior and may produce different emulator results. Pass `mode=legacy` when building the emulator to restore the previous behavior.
 
 ### Fixes and diagnostics
 
-Fixed compilation of classical `array.take` calls and improved `@guppy.unitary` errors by rejecting unsupported statements in classes and hiding internal tracebacks from decorator errors.
+Fixed compilation of classical {py:meth}`array.take <guppylang.std.array.array.take>` calls and improved `@guppy.unitary` errors by rejecting unsupported statements in classes and hiding internal tracebacks from decorator errors.
 
 (guppy-release-1-0-4)=
 ## 1.0.4 — 8 September 2026
@@ -206,14 +206,14 @@ See the [full changelog for 1.0.4](https://github.com/Quantinuum/guppylang/relea
 (guppy-release-1-0-3)=
 ## 1.0.3 — 1 September 2026
 
-Adjusted dependency support by lowering the minimum NumPy version to 2.2.6 and raising the minimum TKET version to 0.15.7. Updated emulator documentation to show how to format arguments and warn about using `barrier` with `state_output`.
+Adjusted dependency support by lowering the minimum NumPy version to 2.2.6 and raising the minimum TKET version to 0.15.7. Updated the {doc}`emulator documentation <api/emulator>` to show how to format arguments and warn about using `barrier` with {py:func}`state_output <guppylang.std.debug.state_output>`.
 
 See the [full changelog for 1.0.3](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.0.3).
 
 (guppy-release-1-0-2)=
 ## 1.0.2 — 27 August 2026
 
-Expanded daggerable operations to include true division and improved errors for nested functions without a return annotation. Marked `power` as experimental in the docs.
+Expanded {doc}`daggerable operations <language_guide/modifiers/dagger>` to include true division and improved errors for nested functions without a return annotation. Marked {py:func}`power <guppylang.std.lang.power>` as experimental in the docs.
 
 See the [full changelog for 1.0.2](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.0.2).
 
@@ -224,11 +224,11 @@ Guppy v1 is the first stable release of the Guppy quantum programming language. 
 
 While new features will still be added in subsequent minor versions and there may be changes to the standard library, the core language is now considered stable, meaning there won't be any changes to the syntax and semantics of core language constructs.
 
-These release notes provide an overview of major new features for Guppy v1. See the [language guide](language_guide/language_guide_index.md) for detailed feature documentation.
+These release notes provide an overview of major new features for Guppy v1. See the {doc}`language guide <language_guide/language_guide_index>` for detailed feature documentation.
 
 See the [full changelog for 1.0.1](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.0.1).
 
-> To see just the breaking changes and instructions on how to update existing code, please see the [migration guide](v1_migration.md).
+> To see just the breaking changes and instructions on how to update existing code, please see the {doc}`migration guide <v1_migration>`.
 
 ---
 
@@ -236,7 +236,7 @@ See the [full changelog for 1.0.1](https://github.com/Quantinuum/guppylang/relea
 
 #### A new `Measurement` type
 
-Guppy has a new dedicated [`Measurement`](https://docs.quantinuum.com/guppy/api/generated/guppylang.std.quantum.measure.html) type. Values returned from measurement functions now have this type instead of returning a `bool` directly. See the [language guide section on measurements](https://docs.quantinuum.com/guppy/language_guide/measurement.html) for the design rationale behind this and the {ref}`Guppy v1 migration instructions <guppy-v1-measurement-migration>` for updating existing code.
+Guppy has a new dedicated {py:class}`Measurement <guppylang.std.quantum.Measurement>` type. Values returned from measurement functions now have this type instead of returning a `bool` directly. See the {doc}`language guide section on measurements <language_guide/measurement>` for the design rationale behind this and the {ref}`Guppy v1 migration instructions <guppy-v1-measurement-migration>` for updating existing code.
 
 #### Control and dagger modifiers
 
@@ -254,7 +254,7 @@ def controlled_inverse(c: qubit, q: qubit) -> None:
         s(q)
 ```
 
-See the [modifier guide](https://docs.quantinuum.com/guppy/language_guide/modifiers/modifiers_index.html) for usage details and examples.
+See the {doc}`modifier guide <language_guide/modifiers/modifiers_index>` for usage details and examples.
 
 ### Extensions to the type system
 
@@ -273,18 +273,18 @@ class Measurable:
     def measure(self: Self) -> Measurement: ...
 ```
 
-Guppy v1 also introduces some special built-in protocols, namely `Callable` (see the [migration guide](https://docs.quantinuum.com/guppy/v1_migration.html#new-function-type-in-guppy-replacing-callable-in-annotations) for what this means for previous use of `Callable`).
+Guppy v1 also introduces some special built-in protocols, namely `Callable` (see the [migration guide](v1_migration.md#new-function-type-in-guppy-replacing-callable-in-annotations) for what this means for previous use of `Callable`).
 
-Read more about protocols in the [language guide](https://docs.quantinuum.com/guppy/language_guide/protocols.html).
+Read more about protocols in the {doc}`language guide <language_guide/protocols>`.
 
 
 #### Structs are now mutable
 
-Structs are now mutable by default, also making them affine by default, see the relevant migration guide section [here](https://docs.quantinuum.com/guppy/v1_migration.html#guppy-structs-are-now-mutable-by-default).
+Structs are now mutable by default, also making them affine by default, see the [migration guide section on mutable structs](v1_migration.md#guppy-structs-are-now-mutable-by-default).
 
 #### Type aliases
 
-Guppy now provides the ability to give an existing type another name using the `guppy.type_alias` function. Read more about type aliases in the [language guide](https://docs.quantinuum.com/guppy/language_guide/data_types/aliases.html).
+Guppy now provides the ability to give an existing type another name using the `guppy.type_alias` function. Read more about type aliases in the {doc}`language guide <language_guide/data_types/aliases>`.
 
 
 ### Comptime improvements
@@ -293,7 +293,7 @@ Guppy now provides the ability to give an existing type another name using the `
 
 Generic variables can now be used in the type signature of comptime functions. However, explicitly specifying type arguments for both functions and structs is not supported yet.
 
-Read more about [comptime](https://docs.quantinuum.com/guppy/language_guide/comptime.html) and [generics](https://docs.quantinuum.com/guppy/language_guide/static.html) in their respective language guide sections.
+Read more about {doc}`comptime <language_guide/comptime>` and {doc}`generics <language_guide/static>` in their respective language guide sections.
 
 #### Python variables are now captured implicitly
 
@@ -303,21 +303,22 @@ The use of `comptime` (or `py`) is no longer required to pull in variables from 
 
 #### A new optimisation interface
 
-It is now possible to specify the level of optimization to be run on Guppy programs by calling `with_opt_level` on the entrypoint function. Read more about the different available optimization levels and defaults [here](https://docs.quantinuum.com/guppy/api/optimizer.html).
+It is now possible to specify the level of optimization to be run on Guppy programs by calling `with_opt_level` on the entrypoint function. Read more about the available {doc}`optimization levels and defaults <api/optimizer>`.
 
 #### Runtime argument support in the emulator
 
-When using the emulator, it is now possible to compile a program once and re-run it for different parameters by using runtime arguments. Find out more about this [here](https://docs.quantinuum.com/guppy/api/emulator.html).
+When using the emulator, it is now possible to compile a program once and re-run it for different parameters by using runtime arguments. See the {doc}`emulator documentation <api/emulator>` for details.
 
 ### Changes to the Standard Library
 
-Besides the additions and changes mentioned below, there are some deprecations and renames which are listed in the [migration guide](v1_migration.md).
+Besides the additions and changes mentioned below, there are some deprecations and renames which are listed in the {doc}`migration guide <v1_migration>`.
 
 #### `std.qsystem` is now split into `helios` and `sol`
 
-Guppy v1 splits previous `std.qsystem` functionality into `std.qsystem.helios` and `std.qsystem.sol` modules, as well as adding compilation target platform configuration support. Read about the differences between the modules and how platform configuration affects emulator and compilation workflows in the [relevant documentation](https://docs.quantinuum.com/guppy/api/emulator.html).
+Guppy v1 splits previous `std.qsystem` functionality into `std.qsystem.helios` and `std.qsystem.sol` modules, as well as adding compilation target platform configuration support. Read about the differences between the modules and how platform configuration affects emulator and compilation workflows in the {doc}`relevant documentation <api/emulator>`.
 
 
 #### A new `std.random` module
 
-Alongside the platform random number generator (found in `std.qsystem.random`), Guppy now also offers a native implementation that stores state locally rather than globally. Read more about both forms of RNG in the [language guide](https://docs.quantinuum.com/guppy/language_guide/random.html).
+Alongside the platform random number generator (found in `std.qsystem.random`), Guppy now also offers a native implementation that stores state locally rather than globally. Read more about both forms of RNG in the {doc}`language guide <language_guide/random>`.
+
