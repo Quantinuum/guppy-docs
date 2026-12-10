@@ -9,14 +9,16 @@ This release enables the `power` modifier, adds a `global_phase` function, and s
 
 See the [full changelog for 1.3.0](https://github.com/Quantinuum/guppylang/releases/tag/guppylang-v1.3.0).
 
-```{warning}
-**Breaking change**: Assigning a linear value to an array element via subscript (`a[0] = qubit()`) is now rejected at compile time instead of compiling but panicking at runtime. Use `array.put(elem, idx)` (or `try_put`) to reassign array elements that are not `Copy`/`Drop`.
+```{note}
+Assigning a linear value to an array element via subscript (`a[0] = qubit()`) is now rejected at compile time instead of compiling and then panicking at runtime. This is a bug fix that causes `.compile()` to error where previously no error was given.
+
+Use `array.put(elem, idx)` (or `try_put`) to reassign array elements that are not `Copy`/`Drop`.
 ```
 
 ### Language and libraries
 
 - Enabled the `power` modifier (`with power(n):`), removing its experimental status. Using `power` now imposes additional constraints on variable usage to ensure the modifier is implemented correctly; see the updated power modifier documentation for details.
-- Added a `global_phase(angle)` function to `guppylang.std.global_phase` that applies a global phase to the circuit. It has no observable effect on its own but becomes observable when the enclosing operation is controlled; it can only be used inside a `control` block or in a function with quantum inputs or outputs.
+- Added a `global_phase(angle)` function to `guppylang.std.global_phase` that applies a global phase to a Guppy function. It has no observable effect on its own but becomes observable when the enclosing operation is controlled using the `control` modifier. A global phase can only be added inside a `control` block or in a function with quantum inputs or outputs.
 - Extended `Callable` protocol checking so types implementing `__call__` are now treated as satisfying `Callable`, fixing cases where this was previously accepted incorrectly or rejected.
 - Added `random_advance(delta)` to the native Guppy RNG (`guppylang.std.random.PCG32` and `guppylang.std.qsystem.random.RNG`), advancing the generator state by `delta` steps in `O(log delta)` time without generating intermediate values.
 - Added optimization support to `GuppyLibrary` compilation: `.with_opt_level()` and `.with_minimal_opt()` configure the default optimization pipeline, and `.with_optimization()` allows chaining custom passes, matching the behaviour already available for functions.
