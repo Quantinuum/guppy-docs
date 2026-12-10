@@ -5,10 +5,9 @@
 .. currentmodule:: guppylang.library
 
 .. autoclass:: GuppyLibrary
-    
-    .. automethod:: check
-    .. automethod:: compile
-    .. automethod:: from_members
+    :members:
+    :special-members:
+
 
 .. autodecorator:: link_name
 ```
