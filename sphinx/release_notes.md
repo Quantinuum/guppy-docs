@@ -12,37 +12,38 @@ See the [full changelog for 1.3.0](https://github.com/Quantinuum/guppylang/relea
 ```{note}
 Assigning a linear value to an array element via subscript (`a[0] = qubit()`) is now rejected at compile time instead of compiling and then panicking at runtime. This is a bug fix that causes `.compile()` to error where previously no error was given.
 
-Use {py:meth}`array.put(elem, idx) <guppylang.std.array.array.put>` (or {py:meth}`try_put <guppylang.std.array.array.try_put>`) to reassign array elements that are not `Copy`/`Drop`.
+Use {py:meth}`array.put(elem, idx) <guppylang.std.builtins.array.put>` (or {py:meth}`try_put <guppylang.std.builtins.array.try_put>`) to reassign array elements that are not `Copy`/`Drop`.
 ```
 
 ### Language and libraries
 
-- Enabled the `power` modifier (`with power(n):`), removing its experimental status. Using `power` now imposes additional constraints on variable usage to ensure the modifier is implemented correctly; see the updated {py:func}`power modifier documentation <guppylang.std.lang.power>` for details.
-- Added a `global_phase(angle)` function to `guppylang.std.global_phase` that applies a global phase to a Guppy function. It has no observable effect on its own but becomes observable when the enclosing operation is controlled using the {doc}`control <language_guide/modifiers/control>` modifier. A global phase can only be added inside a `control` block or in a function with quantum inputs or outputs.
-- Extended `Callable` {doc}`protocol checking <language_guide/protocols>` so types implementing `__call__` are now treated as satisfying `Callable`, fixing cases where this was previously accepted incorrectly or rejected.
+- Enabled the {py:func}`~guppylang.std.builtins.power` modifier (`with power(n):`), removing its experimental status. Using `power` now imposes additional constraints on variable usage to ensure the modifier is implemented correctly; see the updated [power modifier documentation](language_guide/modifiers/power.md) for details.
+- Added a `global_phase(angle)` function to {py:func}`~guppylang.std.global_phase.global_phase` that applies a global phase to a Guppy function. It has no observable effect on its own but becomes observable when the enclosing operation is controlled using the [control](language_guide/modifiers/control.md) modifier. A global phase can only be added inside a `control` block or in a function with quantum inputs or outputs.
+- Extended `Callable` [protocol checking](language_guide/protocols.md) so types implementing `__call__` are now treated as satisfying `Callable`, fixing cases where this was previously accepted incorrectly or rejected.
 - Added `random_advance(delta)` to the native Guppy RNG ({py:class}`guppylang.std.random.PCG32 <guppylang.std.random.PCG32>` and {py:class}`guppylang.std.qsystem.random.RNG <guppylang.std.qsystem.random.RNG>`), advancing the generator state by `delta` steps in `O(log delta)` time without generating intermediate values.
-- Added optimization support to {py:class}`GuppyLibrary <guppylang.library.GuppyLibrary>` compilation: `.with_opt_level()` and `.with_minimal_opt()` configure the {doc}`default optimization pipeline <api/optimizer>`, and `.with_optimization()` allows chaining custom passes, matching the behaviour already available for functions.
+- Added optimization support to {py:class}`guppylang.library.GuppyLibrary` compilation: {py:meth}`~guppylang.std.library.GuppyLibrary.with_opt_level()` and {py:meth}`~guppylang.std.library.GuppyLibrary.with_minimal_opt()` configure the {doc}`default optimization pipeline <api/optimizer>`, and `.with_optimization()` allows chaining custom passes, matching the behaviour already available for functions.
 - Improved diagnostics for recursive type definitions (structs, enums, and type aliases): errors now report the actual cycle in order (for example `Alias2 -> Alias3 -> Alias2` rather than including definitions that only lead into the cycle) and include definition-site notes for each cycle member, including across source files.
 - Error messages for {py:class}`Copy <guppylang.std.lang.Copy>`/{py:class}`Drop <guppylang.std.lang.Drop>` bound failures on generic type parameters now name the specific parameter and the type it was instantiated to, for example noting that `T := qubit` could not be instantiated in `forall T. T -> T` since `qubit` is not implicitly copyable.
 
 #### Array standard library
 
-A large set of additions to {py:mod}`guppylang.std.array <guppylang.std.array>`:
+This release brings many new utility methods for working with the {py:class}`~guppylang.std.builtins.array` type. These include:
 
-- Construction and reshaping: `concat`, `appended`, `split_at`, `subarray`, `zip`, `unzip`, `flatten`, and `chunks`.
-- Mutation: `swap`, `fill`, `rotate_left_in_place`, and `rotate_right_in_place`.
-- Safe access and search: `get`, `get_static`, `first`, `last`, `is_empty`, `__eq__`/`__ne__`, `contains`, and `count`.
-- Reductions, extrema, and sorting (for `Copy` element types satisfying the relevant bounds): `sum_numeric`, `product_numeric`, `min`, `max`, `is_sorted`, in-place `sort_unstable`, and `binary_search`.
-- Boolean array utilities: `any`, `all`, `count_true`, `parity`, elementwise `bitwise_and`/`bitwise_or`/`bitwise_xor`/`bitwise_not` (with corresponding `__and__`/`__or__`/`__xor__`/`__invert__` operators), GF(2) scalar product `dot` (with `__matmul__`), and conversions to/from `nat` via `to_nat`/`to_nat_le` and `array_from_nat`/`array_from_nat_le` (returning `Option`, since values wider than the array may not fit).
+
+- Construction and reshaping: {py:meth}`~guppylang.std.builtins.array.concat`, {py:meth}`~guppylang.std.builtins.array.appended`, {py:meth}`~guppylang.std.builtins.array.split_at`, {py:meth}`~guppylang.std.builtins.array.subarray`, {py:meth}`~guppylang.std.builtins.array.zip`, {py:meth}`~guppylang.std.builtins.array.unzip`, {py:meth}`~guppylang.std.builtins.array.flatten`, and {py:meth}`~guppylang.std.builtins.array.chunks`.
+- Mutation: {py:meth}`~guppylang.std.builtins.array.swap`, {py:meth}`~guppylang.std.builtins.array.fill`, {py:meth}`~guppylang.std.builtins.array.rotate_left_in_place`, and {py:meth}`~guppylang.std.builtins.array.rotate_right_in_place`.
+- Safe access and search: {py:meth}`~guppylang.std.builtins.array.get`, {py:meth}`~guppylang.std.builtins.array.get_static`, {py:meth}`~guppylang.std.builtins.array.first`, {py:meth}`~guppylang.std.builtins.array.last`, {py:meth}`~guppylang.std.builtins.array.is_empty`, {py:meth}`~guppylang.std.builtins.array.__eq__`/{py:meth}`~guppylang.std.builtins.array.__ne__`, {py:meth}`~guppylang.std.builtins.array.contains`, and {py:meth}`~guppylang.std.builtins.array.count`.
+- Reductions, extrema, and sorting (for `Copy` element types satisfying the relevant bounds): {py:meth}`~guppylang.std.builtins.array.sum_numeric`, {py:meth}`~guppylang.std.builtins.array.product_numeric`, {py:meth}`~guppylang.std.builtins.array.min`, {py:meth}`~guppylang.std.builtins.array.max`, {py:meth}`~guppylang.std.builtins.array.is_sorted`, in-place {py:meth}`~guppylang.std.builtins.array.sort_unstable`, and {py:meth}`~guppylang.std.builtins.array.binary_search`.
+- Boolean array utilities: {py:meth}`~guppylang.std.builtins.array.any`, {py:meth}`~guppylang.std.builtins.array.all`, {py:meth}`~guppylang.std.builtins.array.count_true`, {py:meth}`~guppylang.std.builtins.array.parity`, elementwise {py:meth}`~guppylang.std.builtins.array.bitwise_and`/{py:meth}`~guppylang.std.builtins.array.bitwise_or`/{py:meth}`~guppylang.std.builtins.array.bitwise_xor`/{py:meth}`~guppylang.std.builtins.array.bitwise_not` (with corresponding `__and__`/`__or__`/`__xor__`/`__invert__` operators), GF(2) scalar product {py:meth}`~guppylang.std.builtins.array.dot` (with `__matmul__`), and conversions to/from `nat` via `to_nat`/`to_nat_le` and {py:func}`~guppylang.std.array.array.array_from_nat`/{py:func}`~guppylang.std.array.array.array_from_nat_le` (returning `Option`, since values wider than the array may not fit).
 
 ### Fixes
 
-- **Breaking**: Rejected array subscript assignment of linear (non-`Copy`/`Drop`) values at compile time; this previously compiled but panicked at runtime. Use {py:meth}`array.put <guppylang.std.array.array.put>`/{py:meth}`try_put <guppylang.std.array.array.try_put>` instead.
+- **Breaking**: Rejected array subscript assignment of linear (non-`Copy`/`Drop`) values at compile time; this previously compiled but panicked at runtime. Use {py:meth}`array.put <guppylang.std.builtins.array.put>`/{py:meth}`try_put <guppylang.std.builtins.array.try_put>` instead.
 - Weakly ordered panics between integer divisions with side effects, so the optimiser no longer reorders them unsafely.
 - Fixed subscript access to structs in `comptime` functions.
 - Fixed signed integer `//`, `%`, and `divmod` to correctly handle signed divisors, including the `MIN_INT // -1` boundary case, by lowering through unsigned magnitudes with wrapping two's-complement arithmetic.
 - Restricted {py:func}`empty_array <guppylang.std.array.empty_array>` to non-copyable element types, since it previously allowed constructing improperly-typed arrays of copyable elements.
-- Fixed [`@guppy.overload`](language_guide/functions.md) for struct dunder methods, which previously used a placeholder `() -> None` signature instead of the real overload signature.
+- Fixed [`@guppy.overload`](language_guide/functions.md#function-overloading--static-dispatch) for struct dunder methods, which previously used a placeholder `() -> None` signature instead of the real overload signature.
 - Fixed combined `Copy`/`Drop` callable modifier bounds so higher-order functions returned (rather than directly called) are checked correctly.
 - Improved the error for calling a callable struct with the wrong number of arguments: it now reports a normal "too many/few arguments" diagnostic instead of crashing with an `IndexError`.
 
@@ -194,7 +195,7 @@ Raised the minimum `selene-hugr-qis-compiler` version to 0.5.0. This changes the
 
 ### Fixes and diagnostics
 
-Fixed compilation of classical {py:meth}`array.take <guppylang.std.array.array.take>` calls and improved `@guppy.unitary` errors by rejecting unsupported statements in classes and hiding internal tracebacks from decorator errors.
+Fixed compilation of classical {py:meth}`array.take <guppylang.std.builtins.array.take>` calls and improved `@guppy.unitary` errors by rejecting unsupported statements in classes and hiding internal tracebacks from decorator errors.
 
 (guppy-release-1-0-4)=
 ## 1.0.4 — 8 September 2026
