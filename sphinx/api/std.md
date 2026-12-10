@@ -30,6 +30,7 @@ Standard library builtins are to be used within Guppy [functions](../language_gu
     platform
     qsystem
     quantum
+    global_phase
     random
     reflection
     string
